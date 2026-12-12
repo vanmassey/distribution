@@ -14,6 +14,7 @@ die() {
 [[ "$(uname -m)" == "x86_64" ]] || die "The initial builder supports x86_64 hosts only."
 command -v debootstrap >/dev/null 2>&1 || die "debootstrap is required."
 command -v chroot >/dev/null 2>&1 || die "chroot is required."
+[[ -r "/usr/share/debootstrap/scripts/$TRISQUEL_SUITE" ]] || die "Installed debootstrap has no $TRISQUEL_SUITE suite script; refusing to guess a Debian/Ubuntu suite mapping."
 [[ -r "$TRISQUEL_KEYRING" ]] || die "Trisquel archive keyring not found: $TRISQUEL_KEYRING"
 
 case "$TRISQUEL_SUITE" in
