@@ -3,9 +3,9 @@ Version: 0.1.0
 Section: x11
 Priority: optional
 Architecture: all
-Depends: zenity, pcmanfm, lxterminal, xdg-utils
+Depends: python3, python3-gi, gir1.2-gtk-3.0, pcmanfm, lxterminal, xdg-utils
 Maintainer: Distribution Project Contributors
 Description: Lightweight desktop integration for the distribution prototype
- A small first-run welcome application and desktop integration layer for
- the Trisquel Ecne-based distribution prototype. This package does not
+ A first-run native GTK welcome application and desktop integration layer
+ for the Trisquel Ecne-based distribution prototype. This package does not
  replace or relicense the Trisquel base system.
