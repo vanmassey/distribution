@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help validate test check package build-rootfs build-iso clean
+.PHONY: help validate test check package build-rootfs build-iso qemu-test clean
 
 help:
 	@printf '%s\n' \
@@ -12,6 +12,7 @@ help:
 	  '  make package      Build the project desktop Debian package' \
 	  '  make build-rootfs Build a minimal Trisquel Ecne root filesystem' \
 	  '  make build-iso    Build a bootable Trisquel Mini-based prototype ISO' \
+	  '  make qemu-test    Boot the ISO in QEMU and capture a screenshot' \
 	  '  make clean        Remove generated build output'
 
 validate:
@@ -31,6 +32,9 @@ build-rootfs: check
 
 build-iso: package
 	@sudo bash ./scripts/build-live-iso.sh
+
+qemu-test:
+	@sudo bash ./scripts/qemu-smoke-test.sh
 
 clean:
 	@if [[ -d build ]]; then \
