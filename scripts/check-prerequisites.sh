@@ -21,7 +21,7 @@ printf 'Prototype build prerequisite check\n'
 printf 'Target suite: %s\n' "$TRISQUEL_SUITE"
 printf 'Target architecture: %s\n\n' "$TARGET_ARCH"
 
-for command_name in bash debootstrap chroot mount mountpoint umount install grep; do
+for command_name in bash debootstrap chroot mount mountpoint umount install grep awk sort; do
     check_command "$command_name"
 done
 
