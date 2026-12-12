@@ -10,7 +10,7 @@ die() {
     exit 1
 }
 
-"$ROOT_DIR/scripts/validate-config.sh"
+bash "$ROOT_DIR/scripts/validate-config.sh"
 
 [[ "$EUID" -eq 0 ]] || die "Run this builder as root inside a disposable build VM or container."
 [[ "$(uname -m)" == "x86_64" ]] || die "The initial builder supports x86_64 hosts only."
