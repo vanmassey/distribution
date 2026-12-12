@@ -103,15 +103,13 @@ printf 'Installing the desktop integration and its GUI dependency...\n'
 chroot "$ROOTFS" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get update
 chroot "$ROOTFS" /usr/bin/env DEBIAN_FRONTEND=noninteractive \
     apt-get install --yes --no-install-recommends zenity pcmanfm lxterminal xdg-utils
-chroot "$ROOTFS" dpkg -i /tmp/distribution-desktop_0.1.0_all.deb 2>/dev/null || true
-# Copy the project package into the guest and install it with dependencies resolved.
+# Copy the project package into the guest and install it after its GUI dependencies.
 install -D -m 0644 "$PACKAGE" "$ROOTFS/tmp/distribution-desktop_0.1.0_all.deb"
-chroot "$ROOTFS" /usr/bin/env DEBIAN_FRONTEND=noninteractive \
-    apt-get install --yes /tmp/distribution-desktop_0.1.0_all.deb
+chroot "$ROOTFS" dpkg -i /tmp/distribution-desktop_0.1.0_all.deb
 rm -f "$ROOTFS/tmp/distribution-desktop_0.1.0_all.deb"
 
 chroot "$ROOTFS" apt-get clean
-rm -rf "$ROOTFS/var/lib/apt/lists/"*
+find "$ROOTFS/var/lib/apt/lists" -mindepth 1 -delete
 
 case "$RESOLV_KIND" in
     symlink)
