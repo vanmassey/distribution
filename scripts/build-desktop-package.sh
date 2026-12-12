@@ -21,7 +21,7 @@ command -v dpkg-deb >/dev/null 2>&1 || {
     exit 1
 }
 
-chmod 0755 "$PACKAGE_ROOT/usr/bin/distribution-welcome"
+find "$PACKAGE_ROOT" -type d -name __pycache__ -prune -exec rm -rf -- {} +\nchmod 0755 "$PACKAGE_ROOT/usr/bin/distribution-welcome"
 mkdir -p "$OUTPUT_DIR"
 
 dpkg-deb --root-owner-group --build "$PACKAGE_ROOT" "$OUTPUT_PACKAGE"
