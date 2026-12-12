@@ -2,21 +2,19 @@
 
 A free-software-focused GNU/Linux distribution project aiming for a lightweight, responsive desktop, useful defaults and genuine user control.
 
-The initial prototype is a downstream distribution based on **Trisquel GNU/Linux 12.0 LTS (Ecne)**. The project will build its own desktop experience and integration while relying on Trisquel's free-software package archive and GNU Linux-libre kernel.
+The prototype is a downstream distribution based on **Trisquel GNU/Linux 12.0 LTS (Ecne)**. The project is developing its own desktop integration while relying on Trisquel's free-software package archive and GNU Linux-libre kernel.
 
 ## Status
 
-**Early implementation and build-system testing.** No bootable image has been built yet. The product name and branding have intentionally not been chosen.
+**First desktop code and bootable-image pipeline in progress.** The project has a working Debian package for its welcome application and an automated pipeline intended to produce a bootable QEMU ISO. The ISO build must complete and boot successfully before it is called a working image. No final product name or branding has been chosen.
 
 ## Technical direction
 
 - Trisquel 12.0 Ecne as the prototype base.
 - x86-64 / amd64 PCs and laptops as the first target.
-- Xfce as the leading desktop candidate, subject to comparison with MATE and LXDE.
-- APT and Trisquel package sources.
+- A lightweight desktop; LXDE is used for the first bootable demo because it is the Trisquel Mini live desktop. Xfce and MATE remain candidates for comparison.
+- APT and official Trisquel package sources only.
 - No proprietary firmware, telemetry, compulsory online accounts or unreviewed third-party repositories in the official system.
-
-These are project directions, not claims that a working distribution already exists.
 
 ## Architecture and research
 
@@ -30,17 +28,12 @@ Original project material is offered under GNU GPL-3.0 where applicable. The sof
 
 ## Code status
 
-The repository contains an initial, deliberately guarded root-filesystem bootstrap:
+Project-owned code now includes:
 
-- `Makefile` with validation, policy tests, prerequisite checks, rootfs build and cleanup targets.
-- `config/ecne.conf` with pinned Trisquel Ecne build settings.
-- `packages/base.txt` with the initial minimal package selection.
-- `scripts/validate-config.sh` to reject unreviewed suites, mirrors, architectures, output paths and malformed package lists.
-- `scripts/test-config.sh` with negative tests proving that unsafe configuration changes are rejected.
-- `scripts/check-prerequisites.sh` for a read-only local build prerequisite check.
-- `scripts/build-rootfs.sh` for the initial signed Trisquel Ecne root-filesystem bootstrap.
-- GitHub Actions checks for Bash syntax, configuration policy, ShellCheck and whitespace errors.
+- `distribution-desktop`, a Debian package with a first-run welcome application, an LXDE autostart entry and a desktop menu launcher.
+- `scripts/build-desktop-package.sh` to build that package.
+- `scripts/build-live-iso.sh` to verify the official Trisquel Mini ISO checksum, install the package into its live filesystem, and remaster a bootable ISO.
+- Configuration validation and negative tests that reject unreviewed package sources, suites, architectures, output paths and malformed package lists.
+- GitHub Actions workflows for static checks, package building and QEMU ISO artifact production.
 
-The scripts and policy tests pass in GitHub Actions. The rootfs bootstrap itself has **not yet been run against a working Ecne build environment**, because Trisquel's own release-specific debootstrap setup still needs to be integrated and tested. No ISO, installer or desktop image exists yet.
-
-See [Building the prototype](docs/BUILDING.md) for the exact scope and limitations.
+The first ISO is intended to be a **Trisquel Mini-based development image**, not a claim that the project has replaced Trisquel's kernel, installer or base operating system. The project package and image build are our initial custom work. The live image has not yet passed a QEMU boot test; the latest workflow status is visible under [GitHub Actions](https://github.com/vanmassey/distribution/actions).
