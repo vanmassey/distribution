@@ -24,10 +24,11 @@ jobs:
           bash -n scripts/check-prerequisites.sh
           bash -n scripts/build-rootfs.sh
           bash -n scripts/validate-config.sh
-      - name: Validate pinned build configuration
-        run: make validate
+          bash -n scripts/test-config.sh
+      - name: Validate build policy
+        run: make test
       - name: Run ShellCheck
         run: |
-          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh
+          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh scripts/test-config.sh
       - name: Check whitespace errors
         run: git diff --check
