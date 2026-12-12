@@ -105,7 +105,7 @@ mount --make-rslave "$ROOTFS/dev"
 printf 'Installing the desktop integration and its GUI dependency...\n'
 chroot "$ROOTFS" /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get update
 chroot "$ROOTFS" /usr/bin/env DEBIAN_FRONTEND=noninteractive \
-    apt-get install --yes --no-install-recommends zenity pcmanfm lxterminal xdg-utils
+    apt-get install --yes --no-install-recommends python3 python3-gi gir1.2-gtk-3.0 pcmanfm lxterminal xdg-utils
 # Copy the project package into the guest and install it after its GUI dependencies.
 install -D -m 0644 "$PACKAGE" "$ROOTFS/tmp/distribution-desktop_0.1.0_all.deb"
 chroot "$ROOTFS" dpkg -i /tmp/distribution-desktop_0.1.0_all.deb
