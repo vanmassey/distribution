@@ -25,10 +25,16 @@ jobs:
           bash -n scripts/build-rootfs.sh
           bash -n scripts/validate-config.sh
           bash -n scripts/test-config.sh
-      - name: Validate build policy
-        run: make test
+          bash -n scripts/build-desktop-package.sh
+          bash -n scripts/build-live-iso.sh
+          bash -n packaging/distribution-desktop/usr/bin/distribution-welcome
+      - name: Validate policy and build package
+        run: |
+          make test
+          make package
+          dpkg-deb --contents build/packages/distribution-desktop_0.1.0_all.deb
       - name: Run ShellCheck
         run: |
-          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh scripts/test-config.sh
+          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh scripts/test-config.sh scripts/build-desktop-package.sh scripts/build-live-iso.sh packaging/distribution-desktop/usr/bin/distribution-welcome
       - name: Check whitespace errors
         run: git diff --check
