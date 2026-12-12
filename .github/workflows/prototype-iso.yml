@@ -35,7 +35,7 @@ jobs:
           bash -n scripts/build-desktop-package.sh
           bash -n scripts/build-live-iso.sh
           bash -n scripts/qemu-smoke-test.sh
-          python3 -m py_compile packaging/distribution-desktop/usr/bin/distribution-welcome
+          python3 -c 'from pathlib import Path; compile(Path("packaging/distribution-desktop/usr/bin/distribution-welcome").read_text(encoding="utf-8"), "distribution-welcome", "exec")'
       - name: Build project desktop package
         run: make package
       - name: Build bootable Trisquel-based ISO
