@@ -1,16 +1,18 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help validate test check build-rootfs clean
+.PHONY: help validate test check package build-rootfs build-iso clean
 
 help:
 	@printf '%s\n' \
 	  'Distribution development targets:' \
-	  '  make validate   Validate pinned build configuration and package list' \
-	  '  make test       Run fail-closed configuration tests' \
-	  '  make check      Check local build prerequisites' \
+	  '  make validate     Validate pinned Trisquel build configuration' \
+	  '  make test         Run fail-closed configuration tests' \
+	  '  make check        Check rootfs bootstrap prerequisites' \
+	  '  make package      Build the project desktop Debian package' \
 	  '  make build-rootfs Build a minimal Trisquel Ecne root filesystem' \
-	  '  make clean      Remove the generated build directory'
+	  '  make build-iso    Build a bootable Trisquel Mini-based prototype ISO' \
+	  '  make clean        Remove generated build output'
 
 validate:
 	@bash ./scripts/validate-config.sh
@@ -21,8 +23,14 @@ test: validate
 check: validate
 	@bash ./scripts/check-prerequisites.sh
 
+package: validate
+	@bash ./scripts/build-desktop-package.sh
+
 build-rootfs: check
 	@bash ./scripts/build-rootfs.sh
+
+build-iso: package
+	@sudo bash ./scripts/build-live-iso.sh
 
 clean:
 	@if [[ -d build ]]; then \
