@@ -1,5 +1,5 @@
-CC ?= gcc
-LD ?= ld
+CC := gcc
+LD := ld
 GRUB_MKRESCUE ?= grub-mkrescue
 QEMU ?= qemu-system-i386
 
