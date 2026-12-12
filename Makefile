@@ -19,10 +19,10 @@ test: validate
 	@bash ./scripts/test-config.sh
 
 check: validate
-	@./scripts/check-prerequisites.sh
+	@bash ./scripts/check-prerequisites.sh
 
 build-rootfs: check
-	@./scripts/build-rootfs.sh
+	@bash ./scripts/build-rootfs.sh
 
 clean:
 	@if [[ -d build ]]; then \
