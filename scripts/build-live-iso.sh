@@ -147,10 +147,21 @@ fi
 
 printf 'Rebuilding bootable ISO...\n'
 rm -f "$OUTPUT_ISO"
-xorriso -indev "$SOURCE_ISO" -outdev "$OUTPUT_ISO" \
-    -boot_image any replay \
-    -map "$ISO_ROOT/." / \
-    -commit
+SQUASHFS_RELATIVE="${SQUASHFS#"$ISO_ROOT"/}"
+XORRISO_ARGS=(
+    -indev "$SOURCE_ISO"
+    -outdev "$OUTPUT_ISO"
+    -map "$SQUASHFS" "/$SQUASHFS_RELATIVE"
+)
+if [[ -f "$ISO_ROOT/casper/filesystem.size" ]]; then
+    XORRISO_ARGS+=(-map "$ISO_ROOT/casper/filesystem.size" /casper/filesystem.size)
+fi
+if [[ -f "$ISO_ROOT/md5sum.txt" ]]; then
+    XORRISO_ARGS+=(-map "$ISO_ROOT/md5sum.txt" /md5sum.txt)
+fi
+# Replay the boot catalogue after mapping all modified files.
+XORRISO_ARGS+=(-boot_image any replay -compliance no_emul_toc -padding included -commit)
+xorriso "${XORRISO_ARGS[@]}"
 
 [[ -s "$OUTPUT_ISO" ]] || die "ISO creation failed."
 xorriso -indev "$OUTPUT_ISO" -report_el_torito plain
