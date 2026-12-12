@@ -20,7 +20,9 @@ These are project directions, not claims that a working distribution already exi
 
 ## Architecture
 
-Read the [initial architecture blueprint](docs/ARCHITECTURE.md) for the design, freedom policy, build approach, test gates and milestones.
+Read the [initial architecture blueprint](docs/ARCHITECTURE.md) for the design and technical direction, and the [foundation audit](docs/foundation-audit.md) for the upstream research, safety rules and initial development-environment checks.
+
+Current work is tracked in [Milestone 0: establish the Trisquel 12 development baseline](https://github.com/vanmassey/distribution/issues/1).
 
 ## Licence
 
