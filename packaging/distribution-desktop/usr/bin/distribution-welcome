@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly APP_NAME="Distribution Prototype"
+readonly NOTES_FILE="/usr/share/doc/distribution-desktop/README"
+readonly MARKER_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/distribution"
+readonly MARKER_FILE="$MARKER_DIR/welcome-shown"
+
+command -v zenity >/dev/null 2>&1 || exit 1
+
+if [[ "${1:-}" == "--autostart" && -e "$MARKER_FILE" ]]; then
+    exit 0
+fi
+
+mkdir -p "$MARKER_DIR"
+touch "$MARKER_FILE"
+
+while true; do
+    choice="$(
+        zenity --list \
+            --title="$APP_NAME" \
+            --text="Welcome. This is an early, free-software desktop prototype built on Trisquel GNU/Linux 12.0 Ecne. Choose something to explore." \
+            --column="Getting started" \
+            --hide-header \
+            --width=620 \
+            --height=360 \
+            "Open your home folder" \
+            "Open a terminal" \
+            "Read the prototype notes" \
+            "View the project source" \
+            "Close"
+    )" || exit 0
+
+    case "$choice" in
+        "Open your home folder")
+            pcmanfm "$HOME" >/dev/null 2>&1 &
+            ;;
+        "Open a terminal")
+            lxterminal >/dev/null 2>&1 &
+            ;;
+        "Read the prototype notes")
+            zenity --text-info \
+                --title="Prototype notes" \
+                --filename="$NOTES_FILE" \
+                --width=700 \
+                --height=520
+            ;;
+        "View the project source")
+            xdg-open "https://github.com/vanmassey/distribution" >/dev/null 2>&1 &
+            ;;
+        "Close"|"")
+            exit 0
+            ;;
+    esac
+done
