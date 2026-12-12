@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Welcome
-Comment=Getting started with the distribution prototype
-Exec=distribution-welcome --show
-Icon=applications-system
-Terminal=false
-Categories=System;Settings;

@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Welcome
-Comment=Welcome to the distribution prototype
-Exec=distribution-welcome --autostart
-TryExec=distribution-welcome
-Terminal=false
-StartupNotify=false
-X-GNOME-Autostart-enabled=true

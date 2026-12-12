@@ -1,39 +1,42 @@
-# GNU/Linux distribution project
+# Our OS
 
-A free-software-focused GNU/Linux distribution project aiming for a lightweight, responsive desktop, useful defaults and genuine user control.
+A clean-room, freestanding operating-system project. This is **not** a Trisquel remix, Linux distribution, Ubuntu derivative, or repackaged desktop ISO.
 
-The prototype is a downstream distribution based on **Trisquel GNU/Linux 12.0 LTS (Ecne)**. The project is developing its own desktop integration while relying on Trisquel's free-software package archive and GNU Linux-libre kernel.
+The project starts with an original x86 kernel and grows deliberately: boot, text console, CPU exceptions and interrupts, physical memory management, paging, heap, timer, keyboard, userspace, storage, and eventually a graphical environment.
 
-## Status
+## First milestone: boot our own kernel
 
-**First desktop code and bootable-image pipeline in progress.** The project has a working Debian package for its welcome application and an automated pipeline intended to produce a bootable QEMU ISO. The ISO build must complete and boot successfully before it is called a working image. No final product name or branding has been chosen.
+The first prototype is a 32-bit x86 Multiboot2 kernel. GRUB is only the bootloader; the kernel and OS implementation are ours. The first screen is intentionally simple: it proves that our code boots and controls the machine.
 
-## Technical direction
+### Build on Trisquel
 
-- Trisquel 12.0 Ecne as the prototype base.
-- x86-64 / amd64 PCs and laptops as the first target.
-- A lightweight desktop; LXDE is used for the first bootable demo because it is the Trisquel Mini live desktop. Xfce and MATE remain candidates for comparison.
-- APT and official Trisquel package sources only.
-- No proprietary firmware, telemetry, compulsory online accounts or unreviewed third-party repositories in the official system.
+Install the build tools:
 
-## Architecture and research
+```sh
+sudo apt update
+sudo apt install build-essential gcc-multilib grub-pc-bin grub-common xorriso mtools qemu-system-x86
+```
 
-Read the [initial architecture blueprint](docs/ARCHITECTURE.md), the [foundation audit](docs/foundation-audit.md), and the [build instructions](docs/BUILDING.md).
+Then:
 
-Current work is tracked in [Milestone 0: establish the Trisquel 12 development baseline](https://github.com/vanmassey/distribution/issues/1).
+```sh
+git clone https://github.com/vanmassey/distribution.git
+cd distribution
+make check
+make iso
+make run
+```
 
-## Licence
+Or boot the image separately with `qemu-system-i386 -m 128M -cdrom build/our-os.iso`.
 
-Original project material is offered under GNU GPL-3.0 where applicable. The software included in a future system will retain its own upstream licences and copyright notices.
+## Design rules
 
-## Code status
+- Freestanding kernel; no Linux kernel and no inherited userspace.
+- No network-connected or runtime AI components.
+- Small, auditable milestones with reproducible builds.
+- Never write to a host disk as part of the build or QEMU test.
+- GPL-3.0 for project-owned code; third-party components retain their own licences.
 
-Project-owned code now includes:
+## Current status
 
-- `distribution-desktop`, a Debian package with a first-run welcome application, an LXDE autostart entry and a desktop menu launcher.
-- `scripts/build-desktop-package.sh` to build that package.
-- `scripts/build-live-iso.sh` to verify the official Trisquel Mini ISO checksum, install the package into its live filesystem, and remaster a bootable ISO.
-- Configuration validation and negative tests that reject unreviewed package sources, suites, architectures, output paths and malformed package lists.
-- GitHub Actions workflows for static checks, package building, ISO remastering, a QEMU boot smoke test and a captured virtual display.
-
-The first ISO is intended to be a **Trisquel Mini-based development image**, not a claim that the project has replaced Trisquel's kernel, installer or base operating system. The project package and image build are our initial custom work. The live image has not yet passed a QEMU boot test; the latest workflow status is visible under [GitHub Actions](https://github.com/vanmassey/distribution/actions).
+Milestone 0: a bootable kernel that writes directly to VGA text memory. This is an early kernel prototype, not a finished general-purpose OS. Drivers, memory management, multitasking, storage, networking and userspace are not implemented yet.

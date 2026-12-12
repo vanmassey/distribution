@@ -1,45 +1,49 @@
-SHELL := /bin/bash
+CC ?= gcc
+LD ?= ld
+GRUB_MKRESCUE ?= grub-mkrescue
+QEMU ?= qemu-system-i386
+
+BUILD := build
+ISO_ROOT := $(BUILD)/iso
+KERNEL := $(BUILD)/kernel.elf
+ISO := $(BUILD)/our-os.iso
+CFLAGS := -m32 -std=gnu11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-pie -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
+ASFLAGS := -m32 -ffreestanding -fno-pie
+LDFLAGS := -m elf_i386 -T linker.ld -nostdlib
+
+.PHONY: all help check iso run clean
 .DEFAULT_GOAL := help
 
-.PHONY: help validate test check package build-rootfs build-iso qemu-test clean
-
 help:
-	@printf '%s\n' \
-	  'Distribution development targets:' \
-	  '  make validate     Validate pinned Trisquel build configuration' \
-	  '  make test         Run fail-closed configuration tests' \
-	  '  make check        Check rootfs bootstrap prerequisites' \
-	  '  make package      Build the project desktop Debian package' \
-	  '  make build-rootfs Build a minimal Trisquel Ecne root filesystem' \
-	  '  make build-iso    Build a bootable Trisquel Mini-based prototype ISO' \
-	  '  make qemu-test    Boot the ISO in QEMU and capture a screenshot' \
-	  '  make clean        Remove generated build output'
+	@printf '%s\n' 'Our OS — native kernel prototype' '  make check  Compile and verify the freestanding kernel' '  make iso    Build a bootable GRUB ISO' '  make run    Boot the ISO in QEMU' '  make clean  Remove build output'
 
-validate:
-	@bash ./scripts/validate-config.sh
+check: $(KERNEL)
+	@grub-file --is-x86-multiboot2 $(KERNEL)
+	@echo '[OK] Multiboot2 kernel verified.'
 
-test: validate
-	@bash ./scripts/test-config.sh
+$(BUILD):
+	mkdir -p $(BUILD)
 
-check: validate
-	@bash ./scripts/check-prerequisites.sh
+$(BUILD)/boot.o: boot/boot.S | $(BUILD)
+	$(CC) $(ASFLAGS) -c $< -o $@
 
-package: validate
-	@bash ./scripts/build-desktop-package.sh
+$(BUILD)/kernel.o: kernel/kernel.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-build-rootfs: check
-	@bash ./scripts/build-rootfs.sh
+$(KERNEL): $(BUILD)/boot.o $(BUILD)/kernel.o linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(BUILD)/boot.o $(BUILD)/kernel.o
 
-build-iso: package
-	@sudo bash ./scripts/build-live-iso.sh
+iso: check
+	command -v $(GRUB_MKRESCUE) >/dev/null
+	command -v xorriso >/dev/null
+	mkdir -p $(ISO_ROOT)/boot/grub
+	cp $(KERNEL) $(ISO_ROOT)/boot/kernel.elf
+	cp grub/grub.cfg $(ISO_ROOT)/boot/grub/grub.cfg
+	$(GRUB_MKRESCUE) -o $(ISO) $(ISO_ROOT)
+	@echo '[OK] Built $(ISO)'
 
-qemu-test:
-	@sudo bash ./scripts/qemu-smoke-test.sh
+run: iso
+	$(QEMU) -m 128M -cdrom $(ISO) -boot d
 
 clean:
-	@if [[ -d build ]]; then \
-	  printf 'Removing build/\n'; \
-	  rm -rf -- build; \
-	else \
-	  printf 'Nothing to clean.\n'; \
-	fi
+	rm -rf $(BUILD)

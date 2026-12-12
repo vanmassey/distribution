@@ -1,7 +1,0 @@
-# One package name per line. Keep this list deliberately small.
-apt
-bash
-ca-certificates
-locales
-systemd-sysv
-udev
