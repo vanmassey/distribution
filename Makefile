@@ -1,19 +1,23 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help check build-rootfs clean
+.PHONY: help validate check build-rootfs clean
 
 help:
 	@printf '%s\n' \
 	  'Distribution development targets:' \
-	  '  make check       Check local build prerequisites' \
+	  '  make validate   Validate pinned build configuration and package list' \
+	  '  make check      Check local build prerequisites' \
 	  '  make build-rootfs Build a minimal Trisquel Ecne root filesystem' \
-	  '  make clean       Remove the generated build directory'
+	  '  make clean      Remove the generated build directory'
 
-check:
+validate:
+	@./scripts/validate-config.sh
+
+check: validate
 	@./scripts/check-prerequisites.sh
 
-build-rootfs:
+build-rootfs: check
 	@./scripts/build-rootfs.sh
 
 clean:
