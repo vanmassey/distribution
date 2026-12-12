@@ -49,6 +49,18 @@ The image is written to:
 build/images/distribution-prototype-0.1-amd64.iso
 ```
 
+## Boot test
+
+With QEMU and `socat` installed, run:
+
+```sh
+make qemu-test
+```
+
+The smoke test boots the ISO with software emulation, leaves the VM running for 150 seconds, and captures its virtual display at `build/qemu-smoke/qemu-screen.ppm`. Inspect that image to verify that the desktop and welcome window appeared; the smoke test alone only proves QEMU stayed running and produced a display capture.
+
+The GitHub Actions ISO workflow performs the same QEMU run and uploads the ISO, screenshot and QEMU log as a seven-day artifact.
+
 Do not run the image builder against a production host installation. Use a disposable VM or CI environment; it does not need access to the host's physical disks.
 
 ## QEMU test
