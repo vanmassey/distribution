@@ -7,6 +7,7 @@ on:
       - "packaging/**"
       - "scripts/build-desktop-package.sh"
       - "scripts/build-live-iso.sh"
+      - "scripts/qemu-smoke-test.sh"
       - "Makefile"
       - ".github/workflows/prototype-iso.yml"
   workflow_dispatch:
@@ -21,23 +22,29 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Install ISO build tools
+      - name: Install ISO and QEMU tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes xorriso squashfs-tools
+          sudo apt-get install --yes xorriso squashfs-tools qemu-system-x86 socat
       - name: Check source syntax
         run: |
           bash -n scripts/build-desktop-package.sh
           bash -n scripts/build-live-iso.sh
+          bash -n scripts/qemu-smoke-test.sh
           python3 -m py_compile packaging/distribution-desktop/usr/bin/distribution-welcome
       - name: Build project desktop package
         run: make package
       - name: Build bootable Trisquel-based ISO
         run: sudo bash scripts/build-live-iso.sh
-      - name: Upload QEMU prototype ISO
+      - name: Boot ISO in QEMU and capture display
+        run: sudo bash scripts/qemu-smoke-test.sh
+      - name: Upload ISO and QEMU screenshot
         uses: actions/upload-artifact@v4
         with:
           name: distribution-prototype-0.1-amd64
-          path: build/images/distribution-prototype-0.1-amd64.iso
+          path: |
+            build/images/distribution-prototype-0.1-amd64.iso
+            build/qemu-smoke/qemu-screen.ppm
+            build/qemu-smoke/qemu.log
           if-no-files-found: error
           retention-days: 7
