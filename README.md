@@ -34,6 +34,6 @@ Project-owned code now includes:
 - `scripts/build-desktop-package.sh` to build that package.
 - `scripts/build-live-iso.sh` to verify the official Trisquel Mini ISO checksum, install the package into its live filesystem, and remaster a bootable ISO.
 - Configuration validation and negative tests that reject unreviewed package sources, suites, architectures, output paths and malformed package lists.
-- GitHub Actions workflows for static checks, package building and QEMU ISO artifact production.
+- GitHub Actions workflows for static checks, package building, ISO remastering, a QEMU boot smoke test and a captured virtual display.
 
 The first ISO is intended to be a **Trisquel Mini-based development image**, not a claim that the project has replaced Trisquel's kernel, installer or base operating system. The project package and image build are our initial custom work. The live image has not yet passed a QEMU boot test; the latest workflow status is visible under [GitHub Actions](https://github.com/vanmassey/distribution/actions).
