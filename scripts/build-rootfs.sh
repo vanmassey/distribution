@@ -10,10 +10,15 @@ die() {
     exit 1
 }
 
+"$ROOT_DIR/scripts/validate-config.sh"
+
 [[ "$EUID" -eq 0 ]] || die "Run this builder as root inside a disposable build VM or container."
 [[ "$(uname -m)" == "x86_64" ]] || die "The initial builder supports x86_64 hosts only."
-command -v debootstrap >/dev/null 2>&1 || die "debootstrap is required."
-command -v chroot >/dev/null 2>&1 || die "chroot is required."
+
+for command_name in debootstrap chroot mount mountpoint umount install grep; do
+    command -v "$command_name" >/dev/null 2>&1 || die "Required command not found: $command_name"
+done
+
 [[ -r "/usr/share/debootstrap/scripts/$TRISQUEL_SUITE" ]] || die "Installed debootstrap has no $TRISQUEL_SUITE suite script; refusing to guess a Debian/Ubuntu suite mapping."
 [[ -r "$TRISQUEL_KEYRING" ]] || die "Trisquel archive keyring not found: $TRISQUEL_KEYRING"
 
@@ -29,9 +34,12 @@ esac
 
 # shellcheck disable=SC2153 # ROOTFS_DIR is loaded from config/ecne.conf.
 TARGET="$ROOT_DIR/$ROOTFS_DIR"
-mkdir -p "$ROOT_DIR/$BUILD_DIR"
+BUILD_PATH="$ROOT_DIR/$BUILD_DIR"
 
-if [[ -e "$TARGET" ]]; then
+[[ ! -L "$BUILD_PATH" ]] || die "Build directory must not be a symbolic link: $BUILD_PATH"
+mkdir -p "$BUILD_PATH"
+
+if [[ -e "$TARGET" || -L "$TARGET" ]]; then
     die "Target already exists: $TARGET. Move it aside or use 'make clean' after reviewing its contents."
 fi
 
@@ -59,14 +67,10 @@ debootstrap \
     --keyring="$TRISQUEL_KEYRING" \
     "$TRISQUEL_SUITE" "$TARGET" "$TRISQUEL_MIRROR"
 
+# Use one explicit, reviewed source definition; discard any generated defaults.
+rm -f "$TARGET/etc/apt/sources.list"
+rm -rf "$TARGET/etc/apt/sources.list.d"
 install -d -m 0755 "$TARGET/etc/apt/sources.list.d"
-cat > "$TARGET/etc/apt/sources.list.d/trisquel.sources" <<SOURCES
-Types: deb
-URIs: $TRISQUEL_MIRROR
-Suites: ecne ecne-updates ecne-security
-Components: main
-Signed-By: /usr/share/keyrings/trisquel-archive-keyring.gpg
-SOURCES
 
 if [[ -f /usr/share/keyrings/trisquel-archive-keyring.gpg ]]; then
     install -D -m 0644 /usr/share/keyrings/trisquel-archive-keyring.gpg \
@@ -74,6 +78,14 @@ if [[ -f /usr/share/keyrings/trisquel-archive-keyring.gpg ]]; then
 else
     die "Host keyring disappeared during build."
 fi
+
+cat > "$TARGET/etc/apt/sources.list.d/trisquel.sources" <<SOURCES
+Types: deb
+URIs: $TRISQUEL_MIRROR
+Suites: ecne ecne-updates ecne-security
+Components: main
+Signed-By: /usr/share/keyrings/trisquel-archive-keyring.gpg
+SOURCES
 
 printf 'distribution\n' > "$TARGET/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 distribution\n' > "$TARGET/etc/hosts"
