@@ -1,0 +1,23 @@
+DISTRIBUTION PROTOTYPE 0.1
+
+This is an early downstream desktop prototype based on Trisquel GNU/Linux
+12.0 LTS (Ecne), using the Trisquel Mini LXDE live system as its starting
+point.
+
+What is project-owned in this prototype:
+- A first-run welcome application.
+- Desktop menu and session autostart integration.
+- A small package that installs those components.
+
+What remains upstream:
+- The GNU/Linux-libre kernel.
+- The Trisquel package archive and base operating system.
+- The LXDE desktop and the applications supplied by Trisquel Mini.
+
+Software freedom:
+- The build uses the official Trisquel Ecne package archive only.
+- It does not add Ubuntu repositories, PPAs or vendor binary sources.
+- Each upstream component retains its own licence and copyright.
+
+This is development software, not a production release. It has not yet
+been tested on physical hardware. No product name has been selected.
