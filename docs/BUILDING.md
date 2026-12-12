@@ -13,24 +13,36 @@ The builder deliberately uses:
 - A small, reviewed package list.
 - A target directory inside this repository's `build/` directory.
 
-It refuses an existing target directory and refuses an unapproved suite or mirror.
+It refuses an existing target directory and refuses an unapproved suite or mirror. The package manifest and build paths are validated before the build begins.
 
-## Prerequisites
+## Validation and prerequisites
+
+The configuration validator is safe to run on any Linux system and does not need root or network access:
+
+```sh
+make validate
+```
+
+It checks the pinned Ecne configuration, restricts output to `build/rootfs/`, and rejects malformed or duplicate package names.
 
 On a disposable Trisquel Ecne build machine or VM, provide:
 
 - Bash
-- debootstrap
+- debootstrap with an explicit `ecne` suite script
 - chroot
+- mount, mountpoint and umount
+- install and grep
 - The official Trisquel archive keyring at `/usr/share/keyrings/trisquel-archive-keyring.gpg`
 - An x86_64 host for this initial amd64-only implementation
 - Network access to the official Trisquel archive
 
-The prerequisite checker is read-only:
+The local prerequisite checker is read-only:
 
 ```sh
 make check
 ```
+
+It verifies that the installed debootstrap actually has an Ecne suite definition. It will stop rather than silently substitute Ubuntu's `noble` codename or another suite.
 
 ## Build
 
@@ -42,6 +54,8 @@ sudo make build-rootfs
 
 Output is written to `build/rootfs/`.
 
+The builder replaces any debootstrap-generated APT source definitions with one reviewed deb822 file for the official Trisquel archive. It does not enable Ubuntu repositories, PPAs, vendor repositories or third-party binary sources. APT's normal archive signature verification remains enabled.
+
 To remove generated output, inspect the path first and then run:
 
 ```sh
@@ -50,13 +64,13 @@ make clean
 
 ## Package source policy
 
-The initial builder writes a deb822 APT source definition for:
+The configured suites are:
 
 - `ecne`
 - `ecne-updates`
 - `ecne-security`
 
-It does not configure Ubuntu repositories, PPAs, vendor repositories or third-party binary sources. APT's normal archive signature verification remains enabled.
+The optional `ecne-backports` suite remains disabled unless a specific reviewed requirement justifies enabling it.
 
 ## Known limitations
 
