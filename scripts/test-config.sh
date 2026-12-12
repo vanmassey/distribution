@@ -48,6 +48,10 @@ printf '\napt\n' >> "$TEST_ROOT/project/packages/base.txt"
 expect_failure "a duplicate base package"
 
 prepare_case
+printf ' apt\n' >> "$TEST_ROOT/project/packages/base.txt"
+expect_failure "whitespace around a package name"
+
+prepare_case
 printf '\n--allow-unauthenticated\n' >> "$TEST_ROOT/project/packages/base.txt"
 expect_failure "an invalid package-list entry"
 
