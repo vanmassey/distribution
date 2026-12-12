@@ -48,7 +48,7 @@ The initial project will therefore be a downstream distribution built from Trisq
 |---|---|---|
 | Upstream | Trisquel 12.0 Ecne | Chosen for prototype |
 | Architecture | x86-64 / amd64 PCs and laptops | Initial target |
-| Desktop | Xfce | Provisional; must be tested |
+| Desktop | LXDE for the first bootable demo; compare Xfce and MATE afterwards | Provisional; must be tested |
 | Display session | X11 initially | Provisional |
 | Kernel | Trisquel's GNU Linux-libre kernel packages | Chosen |
 | Package management | APT; Synaptic may be offered as a graphical frontend | Chosen |
@@ -61,7 +61,7 @@ The initial project will therefore be a downstream distribution built from Trisq
 
 ### Desktop environment
 
-Xfce is the leading desktop choice because the project needs a conventional, configurable desktop without making a large desktop shell its central resource cost. The exact Xfce version must come from the Trisquel package archive; do not mix arbitrary Ubuntu packages into the system.
+The first QEMU demo reuses Trisquel Mini's LXDE desktop because it provides the smallest ready-made Trisquel live-image foundation. This is a practical demonstrator choice, not the final desktop decision. Xfce remains a strong candidate for a conventional, configurable desktop; MATE is the official Trisquel default. Compare all three on identical virtual hardware before freezing the desktop. Any selected package must come from the Trisquel archive; do not mix arbitrary Ubuntu packages into the system.
 
 This is a **provisional decision**, not a benchmark result. Trisquel provides MATE as its standard desktop and LXDE in Trisquel Mini, and its documentation also describes installing Xfce. The prototype must compare Xfce against those available alternatives on identical virtual hardware before the desktop choice is frozen.
 
