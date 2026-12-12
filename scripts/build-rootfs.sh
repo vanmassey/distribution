@@ -27,6 +27,7 @@ case "$TRISQUEL_MIRROR" in
     *) die "Refusing unapproved package mirror: $TRISQUEL_MIRROR" ;;
 esac
 
+# shellcheck disable=SC2153 # ROOTFS_DIR is loaded from config/ecne.conf.
 TARGET="$ROOT_DIR/$ROOTFS_DIR"
 mkdir -p "$ROOT_DIR/$BUILD_DIR"
 
