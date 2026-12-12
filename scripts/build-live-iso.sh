@@ -33,7 +33,7 @@ done
 
 mkdir -p "$IMAGE_DIR"
 rm -rf -- "$WORK_DIR"
-mkdir -p "$WORK_DIR" "$ISO_ROOT" "$ROOTFS"
+mkdir -p "$WORK_DIR" "$ISO_ROOT"
 
 cleanup_mounts() {
     if mountpoint -q "$ROOTFS/dev" 2>/dev/null; then umount -R "$ROOTFS/dev"; fi
