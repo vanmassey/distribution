@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes shellcheck
-      - name: Check Bash syntax
+      - name: Check shell and Python syntax
         run: |
           bash -n scripts/check-prerequisites.sh
           bash -n scripts/build-rootfs.sh
@@ -27,7 +27,7 @@ jobs:
           bash -n scripts/test-config.sh
           bash -n scripts/build-desktop-package.sh
           bash -n scripts/build-live-iso.sh
-          bash -n packaging/distribution-desktop/usr/bin/distribution-welcome
+          python3 -m py_compile packaging/distribution-desktop/usr/bin/distribution-welcome
       - name: Validate policy and build package
         run: |
           make test
@@ -35,6 +35,6 @@ jobs:
           dpkg-deb --contents build/packages/distribution-desktop_0.1.0_all.deb
       - name: Run ShellCheck
         run: |
-          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh scripts/test-config.sh scripts/build-desktop-package.sh scripts/build-live-iso.sh packaging/distribution-desktop/usr/bin/distribution-welcome
+          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh scripts/validate-config.sh scripts/test-config.sh scripts/build-desktop-package.sh scripts/build-live-iso.sh
       - name: Check whitespace errors
         run: git diff --check
