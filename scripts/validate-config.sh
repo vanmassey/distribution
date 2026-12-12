@@ -16,6 +16,7 @@ die() {
 [[ "$TRISQUEL_KEYRING" == "/usr/share/keyrings/trisquel-archive-keyring.gpg" ]] || die "Unexpected archive keyring path."
 [[ "$TARGET_ARCH" == "amd64" ]] || die "Only the reviewed amd64 target is permitted."
 [[ "$BUILD_DIR" == "build" ]] || die "Build output must remain inside build/."
+# shellcheck disable=SC2153 # ROOTFS_DIR is loaded from config/ecne.conf.
 [[ "$ROOTFS_DIR" == "build/rootfs" ]] || die "The root filesystem target must remain inside build/rootfs."
 
 PACKAGE_LIST="$ROOT_DIR/packages/base.txt"
