@@ -1,91 +1,97 @@
 # Building the prototype
 
-## Current scope
+## What is being built
 
-The first implementation creates a minimal Trisquel 12.0 Ecne root filesystem using the official Trisquel archive. It is a foundation for the distribution, **not yet a bootable image**. Kernel, bootloader, live-session integration, installer, desktop and image reproducibility are separate milestones.
+The first QEMU demo is a downstream live image based on the official **Trisquel Mini 12.0 Ecne** ISO. Trisquel supplies the GNU/Linux-libre kernel, LXDE live desktop, installer/live boot infrastructure and base applications. This repository adds a project-owned Debian package containing:
 
-The builder deliberately uses:
+- A first-run desktop welcome application.
+- An autostart entry for the live desktop session.
+- A desktop menu entry so the welcome screen can be opened again.
+- Prototype release notes explaining what is project-owned and what remains Trisquel.
 
-- Trisquel Ecne only.
-- The official HTTPS Trisquel archive.
-- The Trisquel archive keyring for signature verification.
-- The `main` component only.
-- A small, reviewed package list.
-- A target directory inside this repository's `build/` directory.
+The product name and final desktop choice are intentionally not frozen. LXDE is used for the first demo because it is already the lightweight desktop in the official Trisquel Mini image. Xfce and MATE remain candidates for later controlled comparison.
 
-It refuses an existing target directory and refuses an unapproved suite or mirror. The package manifest and build paths are validated before the build begins.
+This first image is a working downstream prototype, not a new kernel or a production-ready distribution. It does not relicense or replace the Trisquel base.
 
-## Validation and prerequisites
+## Build the project package
 
-The configuration validator is safe to run on any Linux system and does not need root or network access:
+On a Debian-derived build machine:
 
 ```sh
 make validate
 make test
+make package
 ```
 
-`make test` runs negative tests for unreviewed suites, third-party mirrors, unsafe output paths, duplicate packages and invalid package names. Both commands are safe to run without root or network access.
+The package is written to `build/packages/distribution-desktop_0.1.0_all.deb`.
 
-The validator checks the pinned Ecne configuration, restricts output to `build/rootfs/`, and rejects malformed or duplicate package names.
+## Build a bootable ISO
 
-On a disposable Trisquel Ecne build machine or VM, provide:
+The ISO remaster currently runs inside a disposable Trisquel build VM or a Linux CI runner. It requires root for extracting and mounting the live filesystem, plus:
 
-- Bash
-- debootstrap with an explicit `ecne` suite script
-- chroot
-- mount, mountpoint and umount
-- install and grep
-- The official Trisquel archive keyring at `/usr/share/keyrings/trisquel-archive-keyring.gpg`
-- An x86_64 host for this initial amd64-only implementation
-- Network access to the official Trisquel archive
+- `curl`
+- `xorriso`
+- `squashfs-tools`
+- `chroot`, `mount`, `umount`
+- A Trisquel archive keyring
 
-The local prerequisite checker is read-only:
+Run:
 
 ```sh
-make check
+make build-iso
 ```
 
-It verifies that the installed debootstrap actually has an Ecne suite definition. It will stop rather than silently substitute Ubuntu's `noble` codename or another suite.
+The script downloads the official Trisquel Mini Ecne ISO and its published SHA256 file, checks the ISO checksum, extracts the live SquashFS filesystem, configures only the official Trisquel Ecne package suites, installs the project package and rebuilds the bootable ISO.
 
-## Build
+The image is written to:
 
-The root filesystem builder requires root because debootstrap and chroot need system-level privileges. Run it only inside a disposable build VM or container, never against the host installation:
+```
+build/images/distribution-prototype-0.1-amd64.iso
+```
+
+Do not run the image builder against a production host installation. Use a disposable VM or CI environment; it does not need access to the host's physical disks.
+
+## QEMU test
+
+Open the generated ISO in Virtual Machine Manager and create a disposable x86-64 VM with:
+
+- 2 virtual CPUs.
+- 4 GiB RAM.
+- A 20–30 GiB dynamically allocated virtual disk only if testing installation.
+- UEFI firmware if available.
+- Default user-mode networking.
+
+For a live-session test, boot from the ISO without attaching any physical disk. The welcome application should appear automatically when the LXDE desktop session starts. The desktop menu also contains **Welcome**.
+
+The equivalent command-line launch, on a machine with QEMU installed, is:
 
 ```sh
-sudo make build-rootfs
+qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 \
+  -cdrom build/images/distribution-prototype-0.1-amd64.iso \
+  -boot order=d
 ```
 
-Output is written to `build/rootfs/`.
+Remove `-enable-kvm` if hardware virtualisation is unavailable; QEMU will use software emulation.
 
-The builder replaces any debootstrap-generated APT source definitions with one reviewed deb822 file for the official Trisquel archive. It does not enable Ubuntu repositories, PPAs, vendor repositories or third-party binary sources. APT's normal archive signature verification remains enabled.
+## Automated build
 
-To remove generated output, inspect the path first and then run:
+GitHub Actions runs the ISO pipeline when the build scripts or desktop package change, and also supports manual runs. The resulting ISO is uploaded as a workflow artifact for seven days. It is not committed to Git.
 
-```sh
-make clean
-```
+## Current limitations
 
-## Package source policy
+- The first prototype reuses Trisquel Mini's LXDE live system and boot infrastructure.
+- The installer and base system are upstream Trisquel components.
+- The project-owned code currently consists of the desktop integration package and the build pipeline.
+- This image has not yet been boot-tested on physical hardware.
+- The first CI ISO build must confirm that the upstream media layout and remaster procedure work as expected.
+- No custom kernel, installer, package archive or update service is claimed.
 
-The configured suites are:
+## Package-source policy
+
+The remaster script clears inherited APT source definitions and configures only:
 
 - `ecne`
 - `ecne-updates`
 - `ecne-security`
 
-The optional `ecne-backports` suite remains disabled unless a specific reviewed requirement justifies enabling it.
-
-## Known limitations
-
-- No ISO, bootloader, kernel selection, live system, graphical desktop or installer yet.
-- No cross-architecture bootstrap.
-- No independent reproducibility claim.
-- No automated integration test against a completed root filesystem yet.
-- The package set is intentionally minimal and must be expanded only with an explicit design decision.
-
-## Upstream references
-
-- [Trisquel Ecne release information](https://trisquel.info/en/wiki/ecne)
-- [Trisquel APT repository configuration](https://trisquel.info/en/wiki/packages-repository)
-- [Trisquel makeiso project](https://gitlab.trisquel.org/trisquel/makeiso)
-- [Trisquel builder project](https://gitlab.trisquel.org/trisquel/trisquel-builder)
+All use the official Trisquel archive and the Trisquel archive keyring. Ubuntu repositories, PPAs, vendor repositories and arbitrary third-party binary sources are not added.
