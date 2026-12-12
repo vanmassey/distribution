@@ -4,8 +4,10 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 WORK_DIR="$BUILD_DIR/live-iso-work"
-ISO_ROOT="$WORK_DIR/iso"
 ROOTFS="$WORK_DIR/rootfs"
+SQUASHFS="$WORK_DIR/filesystem.squashfs"
+FILESYSTEM_SIZE="$WORK_DIR/filesystem.size"
+MD5SUM_FILE="$WORK_DIR/md5sum.txt"
 PACKAGE="$BUILD_DIR/packages/distribution-desktop_0.1.0_all.deb"
 IMAGE_DIR="$BUILD_DIR/images"
 OUTPUT_ISO="$IMAGE_DIR/distribution-prototype-0.1-amd64.iso"
@@ -33,7 +35,7 @@ done
 
 mkdir -p "$IMAGE_DIR"
 rm -rf -- "$WORK_DIR"
-mkdir -p "$WORK_DIR" "$ISO_ROOT"
+mkdir -p "$WORK_DIR"
 
 cleanup_mounts() {
     if mountpoint -q "$ROOTFS/dev" 2>/dev/null; then umount -R "$ROOTFS/dev"; fi
@@ -52,14 +54,15 @@ ACTUAL_SHA256="$(sha256sum "$SOURCE_ISO" | awk '{ print $1 }')"
 [[ "$ACTUAL_SHA256" == "$EXPECTED_SHA256" ]] || die "Trisquel Mini ISO SHA256 verification failed."
 printf '[OK] Official ISO SHA256: %s\n' "$ACTUAL_SHA256"
 
-printf 'Extracting ISO filesystem...\n'
-xorriso -osirrox on -indev "$SOURCE_ISO" -extract / "$ISO_ROOT"
+printf 'Extracting the live filesystem components...\n'
+xorriso -osirrox on -indev "$SOURCE_ISO" \
+    -extract /casper/filesystem.squashfs "$SQUASHFS" \
+    -extract /casper/filesystem.size "$FILESYSTEM_SIZE" \
+    -extract /md5sum.txt "$MD5SUM_FILE"
+[[ -s "$SQUASHFS" ]] || die "The Trisquel Mini ISO does not contain /casper/filesystem.squashfs."
+[[ -s "$MD5SUM_FILE" ]] || die "The Trisquel Mini ISO does not contain /md5sum.txt."
 
-mapfile -d '' SQUASHFS_FILES < <(find "$ISO_ROOT" -type f -name '*.squashfs' -print0)
-(("${#SQUASHFS_FILES[@]}" == 1)) || die "Expected exactly one live SquashFS image; found ${#SQUASHFS_FILES[@]}."
-SQUASHFS="${SQUASHFS_FILES[0]}"
-
-printf 'Unpacking live filesystem: %s\n' "${SQUASHFS#"$ISO_ROOT"/}"
+printf 'Unpacking the live SquashFS filesystem...\n'
 unsquashfs -no-progress -d "$ROOTFS" "$SQUASHFS"
 
 [[ -r "$TRISQUEL_KEYRING" || -r "$ROOTFS$TRISQUEL_KEYRING" ]] || die "Trisquel archive keyring is missing from the ISO and build host."
@@ -134,34 +137,32 @@ BLOCK_SIZE="$(awk '/Block size/ { print $3; exit }' <<< "$SQUASH_INFO")"
 rm -f "$SQUASHFS"
 mksquashfs "$ROOTFS" "$SQUASHFS" -noappend -comp xz -b "$BLOCK_SIZE" -processors "$(nproc)"
 
-if [[ -f "$ISO_ROOT/casper/filesystem.size" ]]; then
-    du -sx --block-size=1 "$ROOTFS" | awk '{ print $1 }' > "$ISO_ROOT/casper/filesystem.size"
-fi
-
-if [[ -f "$ISO_ROOT/md5sum.txt" ]]; then
-    (
-        cd "$ISO_ROOT"
-        find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 -r md5sum > md5sum.txt
-    )
-fi
+du -sx --block-size=1 "$ROOTFS" | awk '{ print $1 }' > "$FILESYSTEM_SIZE"
+NEW_SQUASHFS_MD5="$(md5sum "$SQUASHFS" | awk '{ print $1 }')"
+awk -v checksum="$NEW_SQUASHFS_MD5" '
+    {
+        path = $0
+        sub(/^[[:xdigit:]]+[[:space:]]+/, "", path)
+        sub(/^\*/, "", path)
+        if (path != "./casper/filesystem.squashfs" && path != "casper/filesystem.squashfs") {
+            print $0
+        }
+    }
+    END {
+        print checksum "  ./casper/filesystem.squashfs"
+    }
+' "$MD5SUM_FILE" > "$WORK_DIR/md5sum.updated"
+mv "$WORK_DIR/md5sum.updated" "$MD5SUM_FILE"
 
 printf 'Rebuilding bootable ISO...\n'
 rm -f "$OUTPUT_ISO"
-SQUASHFS_RELATIVE="${SQUASHFS#"$ISO_ROOT"/}"
-XORRISO_ARGS=(
-    -indev "$SOURCE_ISO"
-    -outdev "$OUTPUT_ISO"
-    -map "$SQUASHFS" "/$SQUASHFS_RELATIVE"
-)
-if [[ -f "$ISO_ROOT/casper/filesystem.size" ]]; then
-    XORRISO_ARGS+=(-map "$ISO_ROOT/casper/filesystem.size" /casper/filesystem.size)
-fi
-if [[ -f "$ISO_ROOT/md5sum.txt" ]]; then
-    XORRISO_ARGS+=(-map "$ISO_ROOT/md5sum.txt" /md5sum.txt)
-fi
-# Replay the boot catalogue after mapping all modified files.
-XORRISO_ARGS+=(-boot_image any replay -compliance no_emul_toc -padding included -commit)
-xorriso "${XORRISO_ARGS[@]}"
+xorriso -indev "$SOURCE_ISO" -outdev "$OUTPUT_ISO" \
+    -map "$SQUASHFS" /casper/filesystem.squashfs \
+    -map "$FILESYSTEM_SIZE" /casper/filesystem.size \
+    -map "$MD5SUM_FILE" /md5sum.txt \
+    -boot_image any replay \
+    -compliance no_emul_toc -padding included \
+    -commit
 
 [[ -s "$OUTPUT_ISO" ]] || die "ISO creation failed."
 xorriso -indev "$OUTPUT_ISO" -report_el_torito plain
