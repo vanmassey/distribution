@@ -2,7 +2,6 @@ name: Kernel build
 on:
   push:
   pull_request:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,5 +16,5 @@ jobs:
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
-          name: our-os-graphical-iso
+          name: our-os-kernel-monitor-iso
           path: build/our-os.iso
