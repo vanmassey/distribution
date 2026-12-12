@@ -12,7 +12,7 @@ help:
 	  '  make clean      Remove the generated build directory'
 
 validate:
-	@./scripts/validate-config.sh
+	@bash ./scripts/validate-config.sh
 
 check: validate
 	@./scripts/check-prerequisites.sh
