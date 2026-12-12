@@ -15,7 +15,7 @@ bash "$ROOT_DIR/scripts/validate-config.sh"
 [[ "$EUID" -eq 0 ]] || die "Run this builder as root inside a disposable build VM or container."
 [[ "$(uname -m)" == "x86_64" ]] || die "The initial builder supports x86_64 hosts only."
 
-for command_name in debootstrap chroot mount mountpoint umount install grep; do
+for command_name in debootstrap chroot mount mountpoint umount install grep awk sort; do
     command -v "$command_name" >/dev/null 2>&1 || die "Required command not found: $command_name"
 done
 
@@ -41,6 +41,11 @@ mkdir -p "$BUILD_PATH"
 
 if [[ -e "$TARGET" || -L "$TARGET" ]]; then
     die "Target already exists: $TARGET. Move it aside or use 'make clean' after reviewing its contents."
+fi
+
+METADATA_DIR="$BUILD_PATH/metadata"
+if [[ -e "$METADATA_DIR" || -L "$METADATA_DIR" ]]; then
+    die "Build metadata already exists: $METADATA_DIR. Review it before removing it."
 fi
 
 PACKAGE_LIST="$ROOT_DIR/packages/base.txt"
@@ -110,5 +115,22 @@ rm -rf "$TARGET/var/lib/apt/lists/"*
 cleanup_mounts
 trap - EXIT
 
+mkdir -m 0755 "$METADATA_DIR"
+chroot "$TARGET" /usr/bin/dpkg-query -W \
+    -f='${db:Status-Status}\t${binary:Package}\t${Version}\n' |
+    awk -F '\t' '$1 == "installed" { print $2 "\t" $3 }' |
+    LC_ALL=C sort > "$METADATA_DIR/packages.tsv"
+
+cp "$TARGET/etc/apt/sources.list.d/trisquel.sources" "$METADATA_DIR/trisquel.sources"
+cp "$PACKAGE_LIST" "$METADATA_DIR/base-package-selection.txt"
+
+{
+    printf 'format=1\n'
+    printf 'suite=%s\n' "$TRISQUEL_SUITE"
+    printf 'architecture=%s\n' "$TARGET_ARCH"
+    printf 'archive=%s\n' "$TRISQUEL_MIRROR"
+} > "$METADATA_DIR/build-info.txt"
+
 printf '\nRoot filesystem created successfully: %s\n' "$TARGET"
+printf 'Installed package list: %s\n' "$METADATA_DIR/packages.tsv"
 printf 'This is a minimal root filesystem, not yet a bootable ISO or installer.\n'
