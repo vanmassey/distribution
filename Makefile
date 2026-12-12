@@ -15,11 +15,11 @@ LDFLAGS := -m elf_i386 -T linker.ld -nostdlib
 .DEFAULT_GOAL := help
 
 help:
-	@printf '%s\n' 'Our OS — native kernel prototype' '  make check  Compile and verify the freestanding kernel' '  make iso    Build a bootable GRUB ISO' '  make run    Boot the ISO in QEMU' '  make clean  Remove build output'
+	@printf '%s\n' 'Our OS — graphical kernel prototype' '  make check  Compile and verify the freestanding kernel' '  make iso    Build a bootable GRUB ISO' '  make run    Boot the graphical desktop in QEMU' '  make clean  Remove build output'
 
 check: $(KERNEL)
 	@grub-file --is-x86-multiboot2 $(KERNEL)
-	@echo '[OK] Multiboot2 kernel verified.'
+	@echo '[OK] Multiboot2 graphical kernel verified.'
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -43,7 +43,7 @@ iso: check
 	@echo '[OK] Built $(ISO)'
 
 run: iso
-	$(QEMU) -m 128M -cdrom $(ISO) -boot d
+	$(QEMU) -m 128M -vga std -display gtk -cdrom $(ISO) -boot d
 
 clean:
 	rm -rf $(BUILD)

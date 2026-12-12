@@ -17,5 +17,5 @@ jobs:
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
-          name: our-os-iso
+          name: our-os-graphical-iso
           path: build/our-os.iso

@@ -1,4 +1,4 @@
-/* Multiboot2 entry point. GRUB enters in 32-bit protected mode. */
+/* Multiboot2 entry point and preferred 800x600x32 framebuffer. */
 .set MB2_MAGIC, 0xe85250d6
 .set MB2_ARCH,  0
 .set MB2_LENGTH, mb2_header_end - mb2_header
@@ -11,6 +11,16 @@ mb2_header:
     .long MB2_ARCH
     .long MB2_LENGTH
     .long MB2_CHECKSUM
+
+    /* Request an RGB framebuffer. */
+    .short 5
+    .short 0
+    .long 20
+    .long 800
+    .long 600
+    .long 32
+    .align 8
+
     /* Required end tag. */
     .short 0
     .short 0
@@ -30,6 +40,9 @@ _start:
     cli
     mov $stack_top, %esp
     xor %ebp, %ebp
+    /* Multiboot2: EAX=magic, EBX=information structure. */
+    push %ebx
+    push %eax
     call kernel_main
 1:
     cli
