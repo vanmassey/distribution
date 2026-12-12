@@ -12,6 +12,10 @@ on:
       - ".github/workflows/prototype-iso.yml"
   workflow_dispatch:
 
+concurrency:
+  group: distribution-prototype-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
