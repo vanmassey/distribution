@@ -117,6 +117,7 @@ trap - EXIT
 
 mkdir -m 0755 "$METADATA_DIR"
 chroot "$TARGET" /usr/bin/dpkg-query -W \
+    # shellcheck disable=SC2016 # dpkg-query receives a literal format template.
     -f='${db:Status-Status}\t${binary:Package}\t${Version}\n' |
     awk -F '\t' '$1 == "installed" { print $2 "\t" $3 }' |
     LC_ALL=C sort > "$METADATA_DIR/packages.tsv"
