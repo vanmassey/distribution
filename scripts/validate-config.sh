@@ -27,7 +27,7 @@ package_count=0
 while IFS= read -r package || [[ -n "$package" ]]; do
     [[ "$package" =~ ^[[:space:]]*(#.*)?$ ]] && continue
 
-    package="${package#" ${package%%[![:space:]]*}"}"
+    package="${package#"${package%%[![:space:]]*}"}"
     package="${package%"${package##*[![:space:]]}"}"
 
     [[ "$package" =~ ^[a-z0-9][a-z0-9+.-]*$ ]] || die "Invalid Debian package name in base.txt: $package"
