@@ -27,3 +27,17 @@ Current work is tracked in [Milestone 0: establish the Trisquel 12 development b
 ## Licence
 
 Original project material is offered under GNU GPL-3.0 where applicable. The software included in a future system will retain its own upstream licences and copyright notices.
+
+
+## Code status
+
+The repository now contains the first build-system implementation:
+
+- `Makefile` with check, rootfs-build and cleanup targets.
+- `config/ecne.conf` for the prototype base configuration.
+- `packages/base.txt` for the minimal package selection.
+- `scripts/check-prerequisites.sh` for a read-only prerequisite check.
+- `scripts/build-rootfs.sh` for a signed Trisquel Ecne root-filesystem bootstrap.
+- GitHub Actions shell syntax and ShellCheck validation.
+
+See [Building the prototype](docs/BUILDING.md). The rootfs builder is deliberately not an ISO builder yet. It refuses to proceed if the installed debootstrap does not explicitly support the Ecne suite, and it confines generated files to `build/`.
