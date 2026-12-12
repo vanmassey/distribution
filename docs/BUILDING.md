@@ -21,9 +21,12 @@ The configuration validator is safe to run on any Linux system and does not need
 
 ```sh
 make validate
+make test
 ```
 
-It checks the pinned Ecne configuration, restricts output to `build/rootfs/`, and rejects malformed or duplicate package names.
+`make test` runs negative tests for unreviewed suites, third-party mirrors, unsafe output paths, duplicate packages and invalid package names. Both commands are safe to run without root or network access.
+
+The validator checks the pinned Ecne configuration, restricts output to `build/rootfs/`, and rejects malformed or duplicate package names.
 
 On a disposable Trisquel Ecne build machine or VM, provide:
 
