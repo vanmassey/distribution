@@ -78,7 +78,7 @@ static uint8_t glyph_row(char c, unsigned row)
         case '+': return row == 3 ? 14 : (row >= 2 && row <= 4 ? 4 : 0);
         case '#': return (row == 2 || row == 5) ? 31 : (row == 0 || row == 1 || row == 3 || row == 4 || row == 6 ? 10 : 0);
         case '_': return row == 6 ? 31 : 0;
-        case ''': return row < 2 ? 4 : 0;
+        case 39: return row < 2 ? 4 : 0;
         default: return 0;
     }
 }
@@ -105,7 +105,6 @@ static void draw_desktop(void)
     const uint32_t panel = rgb(20, 25, 37);
     const uint32_t white = rgb(239, 244, 250);
     const uint32_t muted = rgb(169, 187, 207);
-    const uint32_t cyan = rgb(75, 196, 207);
     const uint32_t window = rgb(244, 247, 251);
 
     rect(0, 0, (int)fb.width, (int)fb.height, navy);
@@ -177,7 +176,7 @@ static int framebuffer_init(uint32_t magic, uint32_t info_address)
     while (offset + 8u <= total) {
         const struct mb2_tag *tag = (const struct mb2_tag *)(base + offset);
         if (tag->size < 8u || offset + tag->size > total) return 0;
-        if (tag->type == FB_TAG_TYPE && tag->size >= 38u) {
+        if (tag->type == FB_TAG_TYPE && tag->size >= 37u) {
             const struct mb2_framebuffer *info =
                 (const struct mb2_framebuffer *)tag;
             if (info->kind != FB_RGB || info->bpp != 32u ||
