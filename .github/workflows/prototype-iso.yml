@@ -25,11 +25,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes xorriso squashfs-tools
-      - name: Check shell syntax
+      - name: Check source syntax
         run: |
           bash -n scripts/build-desktop-package.sh
           bash -n scripts/build-live-iso.sh
-          bash -n packaging/distribution-desktop/usr/bin/distribution-welcome
+          python3 -m py_compile packaging/distribution-desktop/usr/bin/distribution-welcome
       - name: Build project desktop package
         run: make package
       - name: Build bootable Trisquel-based ISO
