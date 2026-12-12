@@ -11,7 +11,15 @@ static void rect(unsigned a,unsigned b,unsigned w,unsigned h,uint32_t c){for(uns
 static uint8_t glyph(char c,unsigned r){
  static const uint8_t A[26][7]={{14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{14,17,16,16,16,17,14},{30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},{14,17,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},{7,2,2,2,18,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},{17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},{30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},{15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},{17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},{17,17,10,4,4,4,4},{31,1,2,4,8,16,31}};
  static const uint8_t N[10][7]={{14,17,19,21,25,17,14},{4,12,4,4,4,4,14},{14,17,1,2,4,8,31},{30,1,1,14,1,1,30},{2,6,10,18,31,2,2},{31,16,16,30,1,1,30},{14,16,16,30,17,17,14},{31,1,2,4,8,8,8},{14,17,17,14,17,17,14},{14,17,17,15,1,1,14}};
- if(c>='a'&&c<='z')c-=32;if(c>='A'&&c<='Z')return A[c-'A'][r];if(c>='0'&&c<='9')return N[c-'0'][r];
+ if (c >= 'a' && c <= 'z') {
+  c -= 32;
+ }
+ if (c >= 'A' && c <= 'Z') {
+  return A[c - 'A'][r];
+ }
+ if (c >= '0' && c <= '9') {
+  return N[c - '0'][r];
+ }
  switch(c){case ' ':return 0;case '.':return r==6?4:0;case ':':return(r==2||r==5)?4:0;case '-':return r==3?14:0;case '_':return r==6?31:0;case '/':return 1u<<(4-r/2);case '!':return r<5||r==6?4:0;case '?':{static const uint8_t q[7]={14,17,1,2,4,0,4};return q[r];}case '[':return(r==0||r==6)?14:8;case ']':return(r==0||r==6)?14:2;case '=':return(r==2||r==4)?14:0;case 39:return r<2?4:0;default:return 0;}}
 static void draw(char c){for(unsigned j=0;j<7;j++){uint8_t bits=glyph(c,j);for(unsigned i=0;i<5;i++)fb[(y+j)*stride+x+i]=(bits&(1u<<(4-i)))?fg:bg;}for(unsigned i=0;i<6;i++)fb[(y+7)*stride+x+i]=bg;x+=6;}
 static void scroll(void){for(unsigned j=0;j+10<H;j++)for(unsigned i=0;i<W;i++)fb[j*stride+i]=fb[(j+10)*stride+i];rect(0,H-10,W,10,bg);if(y>=10)y-=10;}
