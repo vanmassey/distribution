@@ -1,0 +1,30 @@
+name: Shell checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+      - name: Check Bash syntax
+        run: |
+          bash -n scripts/check-prerequisites.sh
+          bash -n scripts/build-rootfs.sh
+      - name: Run ShellCheck
+        run: |
+          shellcheck scripts/check-prerequisites.sh scripts/build-rootfs.sh
+      - name: Check whitespace errors
+        run: git diff --check
