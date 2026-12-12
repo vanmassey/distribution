@@ -45,10 +45,9 @@ printf 'Package selection: %s\n' "${PACKAGES[*]}"
 printf '\nThis modifies only the build directory: %s\n' "$TARGET"
 
 cleanup_mounts() {
-    if mountpoint -q "$TARGET/dev/pts" 2>/dev/null; then umount "$TARGET/dev/pts"; fi
-    if mountpoint -q "$TARGET/dev" 2>/dev/null; then umount "$TARGET/dev"; fi
+    if mountpoint -q "$TARGET/dev" 2>/dev/null; then umount -R "$TARGET/dev"; fi
     if mountpoint -q "$TARGET/proc" 2>/dev/null; then umount "$TARGET/proc"; fi
-    if mountpoint -q "$TARGET/sys" 2>/dev/null; then umount "$TARGET/sys"; fi
+    if mountpoint -q "$TARGET/sys" 2>/dev/null; then umount -R "$TARGET/sys"; fi
 }
 trap cleanup_mounts EXIT
 
