@@ -28,8 +28,10 @@ package_count=0
 while IFS= read -r package || [[ -n "$package" ]]; do
     [[ "$package" =~ ^[[:space:]]*(#.*)?$ ]] && continue
 
+    raw_package="$package"
     package="${package#"${package%%[![:space:]]*}"}"
     package="${package%"${package##*[![:space:]]}"}"
+    [[ "$package" == "$raw_package" ]] || die "Whitespace around package names is not allowed: $raw_package"
 
     [[ "$package" =~ ^[a-z0-9][a-z0-9+.-]*$ ]] || die "Invalid Debian package name in base.txt: $package"
 
